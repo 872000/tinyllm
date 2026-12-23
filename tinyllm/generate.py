@@ -11,7 +11,17 @@ def generate(model, tokenizer, prompt, max_tokens=100, temperature=0.8,
 
     temperature=0 means greedy decoding. top_k>0 restricts sampling to the
     k most likely next tokens. Returns the generated text (prompt included).
+
+    Raises ValueError for a negative max_tokens, temperature, or top_k:
+    silently clamping them would turn a caller's typo (e.g. -0.8) into
+    near-greedy sampling or an empty generation instead of an error.
     """
+    if max_tokens < 0:
+        raise ValueError(f"max_tokens must be >= 0, got {max_tokens}")
+    if temperature < 0:
+        raise ValueError(f"temperature must be >= 0, got {temperature}")
+    if top_k < 0:
+        raise ValueError(f"top_k must be >= 0, got {top_k}")
     rng = np.random.default_rng(seed)
     ids = tokenizer.encode(prompt, add_bos=True)
     for _ in range(max_tokens):

@@ -105,6 +105,15 @@ class TestGeneration(unittest.TestCase):
         self.assertTrue(all(ch in tok.char_to_id for ch in text))
 
 
+    def test_negative_sampling_args_raise(self):
+        model, tok = tiny_model()
+        for kwargs in ({"max_tokens": -1}, {"temperature": -0.8},
+                       {"top_k": -5}):
+            with self.subTest(kwargs=kwargs):
+                with self.assertRaises(ValueError):
+                    generate(model, tok, "The", **kwargs)
+
+
 class TestCheckpoint(unittest.TestCase):
     def test_save_load_round_trip(self):
         model, tok = tiny_model()
